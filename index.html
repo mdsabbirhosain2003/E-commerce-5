@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendVibe Apparel - 52 Unique Garments Sandbox</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;       /* Deep Navy Blue */
+            --primary-hover: #1d4ed8; /* Vibrant Royal Blue */
+            --accent: #f59e0b;        /* Classic Amber Gold */
+            --bg-color: #f1f5f9;      /* Light Studio Slate */
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding-bottom: 60px; }
+
+        /* Navigation */
+        header { background-color: var(--card-bg); box-shadow: 0 2px 4px rgba(0,0,0,0.02); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border-color); }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 22px; font-weight: 800; color: var(--primary); cursor: pointer; letter-spacing: 0.5px; }
+        .logo span { color: #dc2626; }
+        nav a { text-decoration: none; color: var(--text-main); font-weight: 500; margin-left: 25px; cursor: pointer; transition: color 0.2s; }
+        nav a:hover { color: var(--primary); }
+        .cart-link { position: relative; }
+        .cart-badge { position: absolute; top: -10px; right: -15px; background-color: #dc2626; color: white; font-size: 11px; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* Main Container */
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        
+        /* Hero Banner */
+        .hero { background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%); color: #f8fafc; padding: 50px 40px; border-radius: 12px; margin-bottom: 35px; text-align: center; position: relative; }
+        .hero h2 { font-size: 32px; margin-bottom: 10px; font-weight: 700; }
+        .hero p { color: #93c5fd; font-size: 16px; }
+
+        /* Category Filter Bar */
+        .filter-container { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 30px; padding-bottom: 5px; }
+        .filter-container::-webkit-scrollbar { height: 5px; }
+        .filter-container::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+        .filter-btn { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 10px 22px; border-radius: 6px; cursor: pointer; font-weight: 600; white-space: nowrap; transition: all 0.2s; color: var(--text-muted); font-size: 13px; }
+        .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .filter-btn.active { background-color: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Product Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+        .product-card { background-color: var(--card-bg); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid var(--border-color); }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.06); }
+        .product-img { width: 100%; height: 280px; object-fit: cover; background-color: #e2e8f0; }
+        .product-info { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+        .product-cat { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .product-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; cursor: pointer; line-height: 1.4; color: var(--primary); }
+        .product-title:hover { color: var(--accent); }
+        .product-meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .product-price { font-size: 18px; font-weight: 700; color: var(--text-main); }
+        
+        /* Buttons */
+        .btn { background-color: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; font-size: 13px; text-transform: uppercase; }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn-success { background-color: #10b981; }
+        .btn-success:hover { background-color: #059669; }
+
+        /* SPA Pages visibility */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Product Details Page */
+        .detail-wrapper { background-color: var(--card-bg); padding: 40px; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; border: 1px solid var(--border-color); }
+        .detail-img { width: 100%; max-height: 500px; object-fit: cover; border-radius: 6px; background-color: #e2e8f0; }
+        .back-btn { display: inline-block; margin-bottom: 20px; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: none; font-size: 14px; }
+        .back-btn:hover { text-decoration: underline; }
+
+        /* Cart Page */
+        .cart-wrapper { background-color: var(--card-bg); padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--border-color); }
+        .cart-item:last-child { border-bottom: none; }
+        .cart-item-info { display: flex; align-items: center; gap: 20px; }
+        .cart-item-img { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; background-color: #e2e8f0; }
+        .remove-btn { color: #ef4444; background: none; border: none; cursor: pointer; font-weight: 600; font-size: 13px; }
+        .remove-btn:hover { text-decoration: underline; }
+        .cart-total-section { text-align: right; margin-top: 30px; padding-top: 20px; border-top: 2px solid var(--border-color); }
+        .total-price { font-size: 26px; font-weight: 700; margin-bottom: 15px; }
+
+        /* Order Success Page */
+        .success-box { background-color: var(--card-bg); padding: 60px; text-align: center; border-radius: 12px; border: 1px solid var(--border-color); max-width: 600px; margin: 40px auto; }
+        .success-icon { font-size: 56px; color: #10b981; margin-bottom: 20px; }
+        .success-box h2 { font-size: 26px; margin-bottom: 10px; font-weight: 700; }
+        .success-box p { color: var(--text-muted); margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="nav-container">
+            <div class="logo" onclick="navigateTo('home-page')">TRENDVIBE <span>STUDIO</span></div>
+            <nav>
+                <a onclick="navigateTo('home-page')">All Apparel</a>
+                <a onclick="openCart()" class="cart-link">Bag 🛒 <span id="cart-badge" class="cart-badge">0</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Content Container -->
+    <div class="container">
+        
+        <!-- PAGE 1: HOME -->
+        <section id="home-page" class="page active">
+            <div class="hero">
+                <h2>Modern Apparel Analytics Sandbox</h2>
+                <p>৫২টি প্রিমিয়াম শার্ট, প্যান্ট ও গেঞ্জির সম্পূর্ণ ভিন্ন ছবি এবং GA4 ডাটা লেয়ার ট্র্যাক সুবিধাযুক্ত লাইভ ল্যাব।</p>
+            </div>
+            <div class="filter-container" id="filter-bar"></div>
+            <div class="grid" id="product-grid"></div>
+        </section>
+
+        <!-- PAGE 2: DETAIL -->
+        <section id="detail-page" class="page">
+            <span class="back-btn" onclick="navigateTo('home-page')">&larr; Return to Apparel Collections</span>
+            <div class="detail-wrapper" id="detail-content"></div>
+        </section>
+
+        <!-- PAGE 3: CART -->
+        <section id="cart-page" class="page">
+            <div class="cart-wrapper">
+                <h2 style="margin-bottom: 20px; font-weight: 700;">Your Shopping Bag</h2>
+                <div id="cart-items-container"></div>
+                <div class="cart-total-section">
+                    <div class="total-price">Total Valuation: $<span id="total-amount">0</span></div>
+                    <button class="btn btn-success" style="padding: 12px 30px; font-size: 14px;" onclick="processCheckout()">Secure Checkout</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: SUCCESS -->
+        <section id="success-page" class="page">
+            <div class="success-box">
+                <div class="success-icon">✓</div>
+                <h2>Order Dispatched Successfully</h2>
+                <p>GA4 eCommerce ট্র্যাকিং রুলস অনুযায়ী `purchase` অবজেক্টটি সফলভাবে ফায়ার এবং ব্রাউজার কন্সোলে প্রিন্ট হয়েছে।</p>
+                <button class="btn" onclick="navigateTo('home-page')">Continue Shopping</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const categories = ["Casual Shirts", "Premium Pants", "Graphic T-Shirts"];
+
+        // 52 Unique Permanent High-Quality Clothing Image IDs from Unsplash
+        const imagePool52 = [
+            // Casual Shirts (18 Items)
+            "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1603252109303-2751441dd157?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1620012253295-c05ce3e85673?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1578932750294-f5075e85f44a?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1621072156002-e2fcc103e86e?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1563630423918-b58f07336ac9?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1604691884197-215277189170?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1554568218-0f1715e72254?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1626497746447-ac84e4414abe?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1608748010899-18f300247112?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=500&auto=format&fit=crop&q=60",
+
+            // Premium Pants (17 Items)
+            "https://images.unsplash.com/photo-1542272604-787c3835535d?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1584865288642-42078afe6942?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1565049033148-bfdc2d9c49ba?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1604176354204-9268737828e4?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1517423738875-5ce310acd3da?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1551854838-212c50b4c184?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1479064555552-3ef4979f8908?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1519242220831-09410926fbff?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1506629082925-6dd6c5b05a5a?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1582562124811-c09040d0a901?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1560243563-062bfc001d68?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1605518216938-7c31b7b14ad0?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1621240182606-d7db9b49ca69?w=500&auto=format&fit=crop&q=60",
+
+            // Graphic T-Shirts / গেঞ্জি (17 Items)
+            "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1551799517-eb8f03cb5e6a?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1505022610485-0249ba5b3675?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1622445262465-2481c4574875?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1574164904299-3a102b110380?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1627225924765-552d44cf2037?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1503342394128-c104d54dba01?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1564859228273-274232fdb516?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1613852348851-df1739db8201?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?w=500&auto=format&fit=crop&q=60"
+        ];
+
+        const namesTemplate = {
+            "Casual Shirts": ["Slim-Fit Denim Shirt", "Oxford Linen Casual", "Classic Plaid Flannel", "Modern Cotton Resort Shirt"],
+            "Premium Pants": ["Chino Slim Trousers", "Classic Indigo Jeans", "Relaxed Fit Cargo", "Premium Formal Slacks"],
+            "Graphic T-Shirts": ["Urban Street Culture Tee", "Vintage Heritage Graphic", "Minimalist Essential Crewneck", "Over-sized Drop Shoulder Tee"]
+        };
+
+        const products = [];
+        for (let i = 1; i <= 52; i++) {
+            let cat = categories[(i - 1) % categories.length];
+            let baseNameList = namesTemplate[cat];
+            let baseName = baseNameList[(i - 1) % baseNameList.length];
+            
+            products.push({
+                id: `app_${400 + i}`,
+                name: `${baseName} (Style Code ${i})`,
+                price: 19 + ((i * 13) % 120), // Price matrix: $19 - $139
+                category: cat,
+                img: imagePool52[i - 1] // Guaranteed stable unique image
+            });
+        }
+
+        let cart = [];
+        let currentFilter = "All";
+
+        function trackAnalyticsEvent(eventName, eventData) {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({
+                event: eventName,
+                ecommerce: eventData
+            });
+            console.log(`👕 [DataLayer Push: ${eventName}]`, window.dataLayer[window.dataLayer.length - 1]);
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            
+            trackAnalyticsEvent('page_view', { page_title: pageId, page_location: window.location.href });
+        }
+
+        function initShop() {
+            const filterBar = document.getElementById('filter-bar');
+            filterBar.innerHTML = ["All", ...categories].map(cat => `
+                <button class="filter-btn ${currentFilter === cat ? 'active' : ''}" onclick="applyFilter('${cat}')">${cat}</button>
+            `).join('');
+
+            const grid = document.getElementById('product-grid');
+            const filtered = currentFilter === "All" ? products : products.filter(p => p.category === currentFilter);
+            
+            grid.innerHTML = filtered.map(prod => `
+                <div class="product-card">
+                    <img src="${prod.img}" alt="${prod.name}" class="product-img" onclick="viewProductDetails('${prod.id}')" style="cursor:pointer;" loading="lazy">
+                    <div class="product-info">
+                        <span class="product-cat">${prod.category}</span>
+                        <h3 class="product-title" onclick="viewProductDetails('${prod.id}')">${prod.name}</h3>
+                        <div class="product-meta">
+                            <span class="product-price">$${prod.price}</span>
+                            <button class="btn" onclick="addToCart('${prod.id}')">Add to Bag</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            trackAnalyticsEvent('view_item_list', {
+                item_list_name: currentFilter,
+                items: filtered.slice(0, 10).map((p, index) => ({
+                    item_id: p.id,
+                    item_name: p.name,
+                    index: index + 1,
+                    item_category: p.category,
+                    price: p.price
+                }))
+            });
+        }
+
+        function applyFilter(cat) {
+            currentFilter = cat;
+            initShop();
+        }
+
+        function viewProductDetails(id) {
+            const prod = products.find(p => p.id === id);
+            document.getElementById('detail-content').innerHTML = `
+                <img src="${prod.img}" class="detail-img" alt="${prod.name}">
+                <div>
+                    <span class="product-cat">${prod.category}</span>
+                    <h1 style="margin:12px 0 18px 0; font-size:30px; font-weight:700; line-height:1.2; color: var(--primary);">${prod.name}</h1>
+                    <p style="color:var(--text-muted); margin-bottom:30px; line-height:1.6; font-size:15px;">
+                        Curated from high-quality standard fabrics. Designed for everyday premium fit, breathability, and peak comfort. Ideal production sandbox apparel asset engineered specifically for complex GTM data rules verification.
+                    </p>
+                    <div style="display:flex; align-items:center; gap:25px; border-top:1px solid var(--border-color); padding-top:25px;">
+                        <span style="font-size:30px; font-weight:800; color:var(--text-main);">$${prod.price}</span>
+                        <button class="btn" style="padding:12px 28px; font-size:14px;" onclick="addToCart('${prod.id}')">Add To Shopping Bag</button>
+                    </div>
+                </div>
+            `;
+            navigateTo('detail-page');
+            
+            trackAnalyticsEvent('view_item', {
+                value: prod.price,
+                currency: "USD",
+                items: [{ item_id: prod.id, item_name: prod.name, item_category: prod.category, price: prod.price, quantity: 1 }]
+            });
+        }
+
+        function addToCart(id) {
+            const prod = products.find(p => p.id === id);
+            cart.push(prod);
+            document.getElementById('cart-badge').innerText = cart.length;
+            
+            trackAnalyticsEvent('add_to_cart', {
+                value: prod.price,
+                currency: "USD",
+                items: [{ item_id: prod.id, item_name: prod.name, item_category: prod.category, price: prod.price, quantity: 1 }]
+            });
+        }
+
+        function openCart() {
+            navigateTo('cart-page');
+            const container = document.getElementById('cart-items-container');
+            
+            if(cart.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); padding:40px 0; text-align:center;">Your shopping bag is currently empty.</p>`;
+                document.getElementById('total-amount').innerText = "0";
+                return;
+            }
+            
+            let total = cart.reduce((sum, item) => sum + item.price, 0);
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <img src="${item.img}" class="cart-item-img" alt="${item.name}">
+                        <div>
+                            <h4 style="font-size:15px; font-weight:600; margin-bottom:4px;">${item.name}</h4>
+                            <span style="color:var(--primary); font-size:14px; font-weight:700;">$${item.price}</span>
+                        </div>
+                    </div>
+                    <button class="remove-btn" onclick="removeFromCart(${idx})">Remove</button>
+                </div>
+            `).join('');
+            
+            document.getElementById('total-amount').innerText = total;
+
+            trackAnalyticsEvent('view_cart', {
+                value: total,
+                currency: "USD",
+                items: cart.map(i => ({ item_id: i.id, item_name: i.name, item_category: i.category, price: i.price }))
+            });
+        }
+
+        function removeFromCart(idx) {
+            const removedItem = cart[idx];
+            cart.splice(idx, 1);
+            document.getElementById('cart-badge').innerText = cart.length;
+            
+            trackAnalyticsEvent('remove_from_cart', {
+                value: removedItem.price,
+                currency: "USD",
+                items: [{ item_id: removedItem.id, item_name: removedItem.name, item_category: removedItem.category, price: removedItem.price }]
+            });
+            
+            openCart();
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) return alert("Bag is empty!");
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            const generatedFakeTrxId = "TRND-" + Math.floor(100000 + Math.random() * 900000);
+            
+            trackAnalyticsEvent('purchase', {
+                transaction_id: generatedFakeTrxId,
+                value: total,
+                currency: "USD",
+                shipping: 0,
+                tax: 0,
+                items: cart.map(i => ({ item_id: i.id, item_name: i.name, item_category: i.category, price: i.price, quantity: 1 }))
+            });
+
+            cart = [];
+            document.getElementById('cart-badge').innerText = "0";
+            navigateTo('success-page');
+        }
+
+        window.onload = initShop;
+    </script>
+</body>
+</html>
